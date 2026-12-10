@@ -1,0 +1,21 @@
+﻿Step_Category,Metric,Original_Value,Cleaned_Value,Details
+Dataset Overview,Total Rows,9999,9999,All valid records preserved
+Dataset Overview,Total Columns,11,15,Added 4 engineered feature columns
+Step 1 - Duplicates,Exact Duplicate Rows,0,0,No duplicates found or removed
+Step 2 - Missing Values,Total NULL Values,189,0,All 189 NULLs handled
+Step 2 - Missing Values,Year NULL Count,159,0,Imputed using rounded platform-wise median
+Step 2 - Missing Values,Publisher NULL Count,30,0,Filled with 'Unknown'
+Step 3 - Standardization,Year Data Type,float64,int64,Converted from float64 to int64
+Step 3 - Standardization,Whitespace Fixes in Name,2,0,Collapsed double spaces in 2 game names
+Step 4 - Text & Spelling,Encoding (Mojibake) Fixes in Name,30,0,Decoded Latin-1 double-encoded UTF-8 characters
+Step 4 - Text & Spelling,Capitalization Fixes in Name,6,0,Standardized 'wwe' -> 'WWE' (1) and 'pro evolution soccer 2011' (5)
+Step 4 - Text & Spelling,Spelling Fixes in Publisher,1,0,Merged 'Big Ben Interactive' -> 'Bigben Interactive'
+Step 4 - Text & Spelling,Total Text/Spelling Corrections,37,0,Confirmed fixes applied without altering valid names
+Step 4 - Text & Spelling,Unique Publishers (non-null),343,342,'Unknown' already existed in raw (80 rows); merged 'Big Ben Interactive' -> 'Bigben Interactive' (-1)
+Step 4 - Text & Spelling,Unique Platforms,28,28,All 28 platforms valid
+Step 4 - Text & Spelling,Unique Genres,12,12,All 12 genres valid
+Step 5 - Feature Engineering,New Columns Created,0,4,"Regional_Sales, Sales_Category, Game_Age, Release_Decade"
+Step 5 - Feature Engineering,Sales_Category: High (>1.00M),0,2054,Million-seller titles
+Step 5 - Feature Engineering,Sales_Category: Medium (0.50M-1.00M),0,1893,Mid-tier titles
+Step 5 - Feature Engineering,Sales_Category: Low (<=0.50M),0,6052,Below 500K global sales
+Step 5 - Feature Engineering,Game_Age Reference Year,N/A,2026,Range: 6 to 46 years

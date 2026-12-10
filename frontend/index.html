@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Game Sales Analytics — Client Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Executive Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              <path d="M6 12h4"></path>
+              <path d="M8 10v4"></path>
+              <circle cx="15.5" cy="11" r="1"></circle>
+              <circle cx="17.5" cy="13" r="1"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1>Video Game Sales Analytics</h1>
+            <p class="subtitle">Cleaned Dataset Intelligence (1980–2020) • 9,999 Titles</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Dashboard sections">
+          <button class="nav-tab active" data-tab="overview">Executive Overview</button>
+          <button class="nav-tab" data-tab="explorer">Games Explorer</button>
+          <button class="nav-tab" data-tab="audit">Data Quality Audit</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="exportCsvBtn" class="btn btn-outline" title="Download currently filtered records as CSV">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+          <button id="themeToggle" class="btn btn-icon" aria-label="Toggle dark mode" title="Toggle Light/Dark theme">
+            <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button id="mobileFilterToggle" class="btn btn-outline mobile-only" aria-expanded="false">
+            Filters
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Interactive Filter Bar -->
+    <section class="filter-bar" id="filterBar" aria-label="Dataset filters">
+      <div class="filter-bar-inner">
+        <div class="filter-controls">
+          <div class="filter-group search-group">
+            <label for="searchInput">Search Title / Publisher</label>
+            <input type="text" id="searchInput" placeholder="e.g. Mario, Nintendo, GTA..." autocomplete="off" />
+          </div>
+          <div class="filter-group">
+            <label for="decadeSelect">Release Decade</label>
+            <select id="decadeSelect">
+              <option value="ALL">All Decades</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="genreSelect">Genre</label>
+            <select id="genreSelect">
+              <option value="ALL">All Genres</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="platformSelect">Platform</label>
+            <select id="platformSelect">
+              <option value="ALL">All Platforms</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="categorySelect">Sales Tier</label>
+            <select id="categorySelect">
+              <option value="ALL">All Tiers</option>
+              <option value="High">High (&gt; 1.00M)</option>
+              <option value="Medium">Medium (0.50M–1.00M)</option>
+              <option value="Low">Low (≤ 0.50M)</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button id="resetFiltersBtn" class="btn btn-ghost">Reset</button>
+          </div>
+        </div>
+        <div class="filter-meta">
+          <span id="activeScopeBadge" class="scope-badge">Showing <strong>9,999</strong> of 9,999 titles</span>
+          <div id="activeFilterChips" class="chip-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Titles Analyzed</div>
+            <div class="kpi-value" id="kpiTitles">9,999</div>
+            <div class="kpi-sub" id="kpiTitlesSub">Across 28 platforms &amp; 12 genres</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Total Global Sales</div>
+            <div class="kpi-value" id="kpiGlobalSales">8,577.11M</div>
+            <div class="kpi-sub" id="kpiRegionalCheck">Regional sum: 8,574.38M</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Avg Sales / Title</div>
+            <div class="kpi-value" id="kpiAvgSales">0.86M</div>
+            <div class="kpi-sub" id="kpiMedianSales">Median: 0.38M units</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Leading Region</div>
+            <div class="kpi-value" id="kpiTopRegion">North America</div>
+            <div class="kpi-sub" id="kpiTopRegionSub">49.2% of global sales</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Million-Sellers (High)</div>
+            <div class="kpi-value" id="kpiHighTier">2,054</div>
+            <div class="kpi-sub" id="kpiHighTierSub">20.5% of filtered catalog</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Top Title in View</div>
+            <div class="kpi-value kpi-value-sm" id="kpiTopGame">Wii Sports</div>
+            <div class="kpi-sub" id="kpiTopGameSub">82.74M • Wii (2006)</div>
+          </article>
+        </div>
+
+        <!-- Executive Insights Banner -->
+        <div class="insights-banner" id="insightsBanner">
+          <div class="insight-pill">
+            <span class="insight-dot"></span>
+            <span id="insightText">Loading dynamic insights...</span>
+          </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="charts-grid charts-grid-7-5">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Global Sales &amp; Release Trajectory</h2>
+                <p class="card-sub">Annual global sales (millions) and release volume by year</p>
+              </div>
+              <span class="badge badge-neutral" id="yearRangeLabel">1980–2020</span>
+            </div>
+            <div class="chart-wrap" id="yearTrendChart"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Regional Revenue Mix</h2>
+                <p class="card-sub">Share of global sales across major markets</p>
+              </div>
+              <span class="badge badge-neutral">Millions (Units)</span>
+            </div>
+            <div class="regional-layout">
+              <div class="donut-wrap" id="regionDonutChart"></div>
+              <div class="region-bars" id="regionBreakdown"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="charts-grid charts-grid-6-6">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Top Genres by Global Sales</h2>
+                <p class="card-sub">Click any bar to filter the dashboard by genre</p>
+              </div>
+              <span class="badge badge-primary">Interactive</span>
+            </div>
+            <div class="hbar-list" id="genreChart"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Top 10 Platforms by Global Sales</h2>
+                <p class="card-sub">Click any bar to filter the dashboard by platform</p>
+              </div>
+              <span class="badge badge-primary">Interactive</span>
+            </div>
+            <div class="hbar-list" id="platformChart"></div>
+          </article>
+        </div>
+
+        <!-- Charts Row 3 -->
+        <div class="charts-grid charts-grid-6-6">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Top 10 Publishers</h2>
+                <p class="card-sub">Ranked by cumulative global sales in selected slice</p>
+              </div>
+            </div>
+            <div class="hbar-list" id="publisherChart"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Sales Tier &amp; Release Decade Breakdown</h2>
+                <p class="card-sub">Volume distribution across High / Medium / Low tiers and eras</p>
+              </div>
+            </div>
+            <div class="tier-decade-wrap">
+              <div id="salesTierBreakdown" class="tier-cards"></div>
+              <div id="decadeBreakdown" class="decade-bars"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: GAMES EXPLORER -->
+      <section id="tab-explorer" class="tab-panel">
+        <article class="card">
+          <div class="card-header explorer-header">
+            <div>
+              <h2>Interactive Games Explorer</h2>
+              <p class="card-sub">Click column headers to sort • Uses current filter selection</p>
+            </div>
+            <div class="pagination-controls">
+              <span id="pageInfo" class="page-info">Page 1 of 400</span>
+              <button id="prevPageBtn" class="btn btn-outline btn-sm">Prev</button>
+              <button id="nextPageBtn" class="btn btn-outline btn-sm">Next</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="gamesTable">
+              <thead>
+                <tr>
+                  <th data-sort="0" class="sortable num">Rank</th>
+                  <th data-sort="1" class="sortable">Name</th>
+                  <th data-sort="2" class="sortable">Platform</th>
+                  <th data-sort="3" class="sortable num">Year</th>
+                  <th data-sort="4" class="sortable">Genre</th>
+                  <th data-sort="5" class="sortable">Publisher</th>
+                  <th data-sort="6" class="sortable num">NA</th>
+                  <th data-sort="7" class="sortable num">EU</th>
+                  <th data-sort="8" class="sortable num">JP</th>
+                  <th data-sort="9" class="sortable num">Other</th>
+                  <th data-sort="10" class="sortable num active-sort">Global ↓</th>
+                  <th data-sort="12" class="sortable">Tier</th>
+                  <th data-sort="13" class="sortable num">Age</th>
+                </tr>
+              </thead>
+              <tbody id="gamesTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 3: DATA QUALITY AUDIT -->
+      <section id="tab-audit" class="tab-panel">
+        <div class="audit-kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Duplicate Rows</div>
+            <div class="kpi-value">0</div>
+            <div class="kpi-sub">Verified across all 9,999 records</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Missing Values Handled</div>
+            <div class="kpi-value">189 → 0</div>
+            <div class="kpi-sub">159 Year (platform median), 30 Publisher ("Unknown")</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Text &amp; Spelling Fixes</div>
+            <div class="kpi-value">37</div>
+            <div class="kpi-sub">30 mojibake, 6 casing, 1 publisher (+2 spacing)</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Engineered Features</div>
+            <div class="kpi-value">+4</div>
+            <div class="kpi-sub">Regional_Sales, Sales_Category, Game_Age, Release_Decade</div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Complete Data Cleaning &amp; Preprocessing Audit Log</h2>
+              <p class="card-sub">Source: Cleaning_Summary.csv &amp; Video_Game_Sales_Cleaned.csv</p>
+            </div>
+            <span class="badge badge-success">100% Validated</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Step Category</th>
+                  <th>Metric</th>
+                  <th>Original Value</th>
+                  <th>Cleaned Value</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Floating Chart Tooltip -->
+    <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>
+  </div>
+
+  <script src="data/dashboard-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
